@@ -1,10 +1,9 @@
 import { ConnectionOptions } from 'typeorm';
+import { databaseConnection } from './config/database.config';
 
 const config: ConnectionOptions = {
   type: 'mysql',
-  host: process.env.DATABASE_HOST,
-  socketPath: process.env.SOCKET_PATH,
-  port: Number(process.env.DATABASE_PORT),
+  ...databaseConnection(),
   username: process.env.DATABASE_USER,
   password: process.env.DATABASE_PASSWORD,
   database: process.env.DATABASE_NAME,
