@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { AllExceptionsFilter } from './shared/all-exceptions.filter';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -179,6 +180,6 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
     CaActionHistoryController,
   ],
 
-  providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }, AppService, SubsectionService, TokenDetails],
+  providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }, { provide: APP_GUARD, useClass: JwtAuthGuard }, AppService, SubsectionService, TokenDetails],
 })
 export class AppModule {}

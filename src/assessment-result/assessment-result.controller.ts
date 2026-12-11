@@ -175,7 +175,7 @@ export class AssessmentResultController
       return asr;
     } catch (err) {
       await queryRunner.rollbackTransaction();
-      return err;
+      throw err;
     } finally {
       await queryRunner.release();
     }

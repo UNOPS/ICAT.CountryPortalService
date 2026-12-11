@@ -214,7 +214,7 @@ export class AssessmentYearController
       return parameter;
     } catch (err) {
       await queryRunner.rollbackTransaction();
-      return err;
+      throw err;
     } finally {
       await queryRunner.release();
     }
@@ -237,7 +237,7 @@ export class AssessmentYearController
       return parameter;
     } catch (err) {
       await queryRunner.rollbackTransaction();
-      return err;
+      throw err;
     } finally {
       await queryRunner.release();
     }
@@ -302,7 +302,7 @@ export class AssessmentYearController
       await queryRunner.commitTransaction();
     } catch (err) {
       await queryRunner.rollbackTransaction();
-      return err;
+      throw err;
     } finally {
       await queryRunner.release();
     }

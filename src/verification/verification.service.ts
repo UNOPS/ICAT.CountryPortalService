@@ -1,4 +1,4 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { TypeOrmCrudService } from '@nestjsx/crud-typeorm';
 import {
@@ -282,149 +282,90 @@ export class VerificationService extends TypeOrmCrudService<ParameterRequest> {
     let response = new ResposeDto()
     let res
 
-    try {
-      parameter = await this.parameterRepo.createQueryBuilder('para')
-        .innerJoinAndSelect(
-          'para.assessment',
-          'assessment',
-          'assessment.id = para.assessmentId'
-        )
-        .leftJoinAndSelect(
-          'para.institution',
-          'institution',
-          'institution.id = para.institutionId'
-        )
-        .where('para.id = :id', { id: parameter.id })
-        .getOne()
-      parameter.verifierAcceptance = VerifierAcceptance.REJECTED
-      parameter.verifierConcern = concern
+    parameter = await this.parameterRepo.createQueryBuilder('para')
+      .innerJoinAndSelect(
+        'para.assessment',
+        'assessment',
+        'assessment.id = para.assessmentId'
+      )
+      .leftJoinAndSelect(
+        'para.institution',
+        'institution',
+        'institution.id = para.institutionId'
+      )
+      .where('para.id = :id', { id: parameter.id })
+      .getOne()
+    parameter.verifierAcceptance = VerifierAcceptance.REJECTED
+    parameter.verifierConcern = concern
 
-      let oldDatarqst=await this.ParameterRequestRepo.findOne({where:{parameter:parameter}})
+    let oldDatarqst=await this.ParameterRequestRepo.findOne({where:{parameter:parameter}})
 
 
-      if (isDataEntered) {
+    if (isDataEntered) {
 
-        if (isDefault){
-          let newPara = new Parameter()
-          newPara = { ...parameter }
-          newPara.id = undefined
-          newPara.value = correctData.defaultValue.value
-          newPara.conversionValue = correctData.defaultValue.value
-          newPara.defaultValue = correctData.defaultValue
-          newPara.defaultValueId = correctData.defaultValue.id
-          newPara.uomDataEntry = correctData.unit
-          newPara.previouseParameterId = parameter.id
-          newPara.verifierAcceptance = VerifierAcceptance.DATA_ENTERED
+      if (isDefault){
+        let newPara = new Parameter()
+        newPara = { ...parameter }
+        newPara.id = undefined
+        newPara.value = correctData.defaultValue.value
+        newPara.conversionValue = correctData.defaultValue.value
+        newPara.defaultValue = correctData.defaultValue
+        newPara.defaultValueId = correctData.defaultValue.id
+        newPara.uomDataEntry = correctData.unit
+        newPara.previouseParameterId = parameter.id
+        newPara.verifierAcceptance = VerifierAcceptance.DATA_ENTERED
 
-          res = await this.parameterRepo.save([parameter, newPara])
+        res = await this.parameterRepo.save([parameter, newPara])
 
-        } else if (isHistorical){
-          let newPara = new Parameter()
-          newPara = { ...parameter }
-          newPara.id = undefined
-          newPara.value = correctData.historicalValue.value
-          newPara.conversionValue = correctData.historicalValue.value
-          newPara.isHistorical = true
-          newPara.uomDataEntry = correctData.unit
-          newPara.previouseParameterId = parameter.id
-          newPara.verifierAcceptance = VerifierAcceptance.DATA_ENTERED
+      } else if (isHistorical){
+        let newPara = new Parameter()
+        newPara = { ...parameter }
+        newPara.id = undefined
+        newPara.value = correctData.historicalValue.value
+        newPara.conversionValue = correctData.historicalValue.value
+        newPara.isHistorical = true
+        newPara.uomDataEntry = correctData.unit
+        newPara.previouseParameterId = parameter.id
+        newPara.verifierAcceptance = VerifierAcceptance.DATA_ENTERED
 
-          res = await this.parameterRepo.save([parameter, newPara])
-        } else {
-          let newPara = new Parameter()
-          newPara = { ...parameter }
-          newPara.id = undefined
-          newPara.value = correctData.value
-          newPara.conversionValue = correctData.value
-          newPara.uomDataEntry = correctData.unit
-          newPara.verifierAcceptance = VerifierAcceptance.DATA_ENTERED
-          newPara.previouseParameterId = parameter.id
-  
-          res = await this.parameterRepo.save([parameter, newPara])
-  
-          let request = new ParameterRequest()
-          request.parameter = newPara
-          request.dataRequestStatus = DataRequestStatus.Data_Reviewed
-          request.UserDataEntry = user.id 
-  
-          let req = await this.ParameterRequestRepo.save(request);
-
-     
-            this.parameterHistoryService.SaveParameterHistory(
-              req.id,
-              ParameterHistoryAction.EnterData,
-              'Sector admin - Revised the value',
-              req.noteDataRequest,
-              req.dataRequestStatus.toString(),
-              oldDatarqst?.dataRequestStatus.toString(),
-            );
-          let assessmentYear = await this.assessmentYearRepo.createQueryBuilder('ay')
-            .innerJoinAndSelect('ay.assessment', 'a', 'ay.assessmentId = a.id')
-            .where('a.id = :id', { id: parameter.assessment.id })
-            .getMany()
-          assessmentYear[0].verificationStatus = VerificationStatus.AssessmentReturned
-          assessmentYear[0].qaStatus = undefined
-          assessmentYear[0].qaDeadline = undefined
-
-          let asy = await this.assessmentYearRepo.update(assessmentYear[0].id, assessmentYear[0])
-
-          let assessmentResult = await this.assessmentResultRepo.find({ assessmentYear: { id: assessmentYear[0].id }, assessment: { id: assessmentYear[0].assessment.id } })
-          assessmentResult[0].isResultupdated = false
-          assessmentResult[0].qcStatuProjectResult = undefined
-          assessmentResult[0].qcStatusBaselineResult = undefined
-          assessmentResult[0].qcStatusLekageResult = undefined
-          assessmentResult[0].qcStatusTotalEmission = undefined
-          assessmentResult[0].qcStatusbsTotalAnnualCost = undefined
-          assessmentResult[0].qcStatuscostDifference = undefined
-          assessmentResult[0].qcStatusmacResult = undefined
-          assessmentResult[0].qcStatuspsTotalAnnualCost = undefined
-          let asr = await this.assessmentResultRepo.update(assessmentResult[0].id, assessmentResult[0])
-        }
-
-        if (res) {
-          response.status = 'saved'
-          return response
-        } else {
-          response.status = 'failed to save'
-          return response
-        }
+        res = await this.parameterRepo.save([parameter, newPara])
       } else {
         let newPara = new Parameter()
-        newPara = {...parameter}
-        newPara.id = undefined  
-        newPara.institution = correctData.institution
+        newPara = { ...parameter }
+        newPara.id = undefined
+        newPara.value = correctData.value
+        newPara.conversionValue = correctData.value
         newPara.uomDataEntry = correctData.unit
-        newPara.verifierAcceptance = VerifierAcceptance.RETURNED
+        newPara.verifierAcceptance = VerifierAcceptance.DATA_ENTERED
         newPara.previouseParameterId = parameter.id
-        newPara.value = undefined
-        newPara.conversionValue = undefined
 
-        let res = await this.parameterRepo.save([parameter, newPara])
+        res = await this.parameterRepo.save([parameter, newPara])
 
         let request = new ParameterRequest()
         request.parameter = newPara
-        request.dataRequestStatus = DataRequestStatus.initiate
+        request.dataRequestStatus = DataRequestStatus.Data_Reviewed
+        request.UserDataEntry = user.id 
 
+        let req = await this.ParameterRequestRepo.save(request);
+
+   
+          this.parameterHistoryService.SaveParameterHistory(
+            req.id,
+            ParameterHistoryAction.EnterData,
+            'Sector admin - Revised the value',
+            req.noteDataRequest,
+            req.dataRequestStatus.toString(),
+            oldDatarqst?.dataRequestStatus.toString(),
+          );
         let assessmentYear = await this.assessmentYearRepo.createQueryBuilder('ay')
-        .innerJoinAndSelect('ay.assessment', 'a', 'ay.assessmentId = a.id')
-        .where('a.id = :id', { id: parameter.assessment.id })
-        .getMany()
-        assessmentYear[0].qaStatus = undefined
-        assessmentYear[0].isVerificationSuccess = false
+          .innerJoinAndSelect('ay.assessment', 'a', 'ay.assessmentId = a.id')
+          .where('a.id = :id', { id: parameter.assessment.id })
+          .getMany()
         assessmentYear[0].verificationStatus = VerificationStatus.AssessmentReturned
+        assessmentYear[0].qaStatus = undefined
+        assessmentYear[0].qaDeadline = undefined
 
         let asy = await this.assessmentYearRepo.update(assessmentYear[0].id, assessmentYear[0])
-
-        let res2 = await this.ParameterRequestRepo.save(request)
-       
-        this.parameterHistoryService.SaveParameterHistory(
-          res2.id,
-          ParameterHistoryAction.EnterData,
-          'Sector admin - Reassigned data provider',
-          res2.noteDataRequest,
-          res2.dataRequestStatus.toString(),
-          oldDatarqst?.dataRequestStatus.toString(),
-        );
 
         let assessmentResult = await this.assessmentResultRepo.find({ assessmentYear: { id: assessmentYear[0].id }, assessment: { id: assessmentYear[0].assessment.id } })
         assessmentResult[0].isResultupdated = false
@@ -437,38 +378,55 @@ export class VerificationService extends TypeOrmCrudService<ParameterRequest> {
         assessmentResult[0].qcStatusmacResult = undefined
         assessmentResult[0].qcStatuspsTotalAnnualCost = undefined
         let asr = await this.assessmentResultRepo.update(assessmentResult[0].id, assessmentResult[0])
-
-        if (res && res2) {
-          response.status = 'saved'
-          return response
-        } else {
-          response.status = 'failed to save'
-          return response
-        }
       }
-    } catch (error){
-      return new InternalServerErrorException(error)
-    }
-  }
 
-  async sendResultToRecalculate(assessmentYearId: number){
-    let response = new ResposeDto()
-    try{
-      let assessmentYear = await this.assessmentYearRepo.find(
-        {
-          where: {id: assessmentYearId},
-          relations: ['assessment']
-        }
-      )
-      assessmentYear[0].qaStatus = QuAlityCheckStatus.Pending
+      if (res) {
+        response.status = 'saved'
+        return response
+      } else {
+        response.status = 'failed to save'
+        return response
+      }
+    } else {
+      let newPara = new Parameter()
+      newPara = {...parameter}
+      newPara.id = undefined  
+      newPara.institution = correctData.institution
+      newPara.uomDataEntry = correctData.unit
+      newPara.verifierAcceptance = VerifierAcceptance.RETURNED
+      newPara.previouseParameterId = parameter.id
+      newPara.value = undefined
+      newPara.conversionValue = undefined
+
+      let res = await this.parameterRepo.save([parameter, newPara])
+
+      let request = new ParameterRequest()
+      request.parameter = newPara
+      request.dataRequestStatus = DataRequestStatus.initiate
+
+      let assessmentYear = await this.assessmentYearRepo.createQueryBuilder('ay')
+      .innerJoinAndSelect('ay.assessment', 'a', 'ay.assessmentId = a.id')
+      .where('a.id = :id', { id: parameter.assessment.id })
+      .getMany()
+      assessmentYear[0].qaStatus = undefined
       assessmentYear[0].isVerificationSuccess = false
       assessmentYear[0].verificationStatus = VerificationStatus.AssessmentReturned
-  
-      let res1 = await this.assessmentYearRepo.update(assessmentYear[0].id, assessmentYear[0])
-  
+
+      let asy = await this.assessmentYearRepo.update(assessmentYear[0].id, assessmentYear[0])
+
+      let res2 = await this.ParameterRequestRepo.save(request)
+     
+      this.parameterHistoryService.SaveParameterHistory(
+        res2.id,
+        ParameterHistoryAction.EnterData,
+        'Sector admin - Reassigned data provider',
+        res2.noteDataRequest,
+        res2.dataRequestStatus.toString(),
+        oldDatarqst?.dataRequestStatus.toString(),
+      );
+
       let assessmentResult = await this.assessmentResultRepo.find({ assessmentYear: { id: assessmentYear[0].id }, assessment: { id: assessmentYear[0].assessment.id } })
-      
-      assessmentResult[0].isResultRecalculating = true
+      assessmentResult[0].isResultupdated = false
       assessmentResult[0].qcStatuProjectResult = undefined
       assessmentResult[0].qcStatusBaselineResult = undefined
       assessmentResult[0].qcStatusLekageResult = undefined
@@ -477,17 +435,51 @@ export class VerificationService extends TypeOrmCrudService<ParameterRequest> {
       assessmentResult[0].qcStatuscostDifference = undefined
       assessmentResult[0].qcStatusmacResult = undefined
       assessmentResult[0].qcStatuspsTotalAnnualCost = undefined
-      let res2 = await this.assessmentResultRepo.update(assessmentResult[0].id, assessmentResult[0])
-  
-      if (res1 && res2) {
+      let asr = await this.assessmentResultRepo.update(assessmentResult[0].id, assessmentResult[0])
+
+      if (res && res2) {
         response.status = 'saved'
         return response
       } else {
         response.status = 'failed to save'
         return response
       }
-    } catch(error){
-      return new InternalServerErrorException()
+    }
+  }
+
+  async sendResultToRecalculate(assessmentYearId: number){
+    let response = new ResposeDto()
+    let assessmentYear = await this.assessmentYearRepo.find(
+      {
+        where: {id: assessmentYearId},
+        relations: ['assessment']
+      }
+    )
+    assessmentYear[0].qaStatus = QuAlityCheckStatus.Pending
+    assessmentYear[0].isVerificationSuccess = false
+    assessmentYear[0].verificationStatus = VerificationStatus.AssessmentReturned
+
+    let res1 = await this.assessmentYearRepo.update(assessmentYear[0].id, assessmentYear[0])
+
+    let assessmentResult = await this.assessmentResultRepo.find({ assessmentYear: { id: assessmentYear[0].id }, assessment: { id: assessmentYear[0].assessment.id } })
+    
+    assessmentResult[0].isResultRecalculating = true
+    assessmentResult[0].qcStatuProjectResult = undefined
+    assessmentResult[0].qcStatusBaselineResult = undefined
+    assessmentResult[0].qcStatusLekageResult = undefined
+    assessmentResult[0].qcStatusTotalEmission = undefined
+    assessmentResult[0].qcStatusbsTotalAnnualCost = undefined
+    assessmentResult[0].qcStatuscostDifference = undefined
+    assessmentResult[0].qcStatusmacResult = undefined
+    assessmentResult[0].qcStatuspsTotalAnnualCost = undefined
+    let res2 = await this.assessmentResultRepo.update(assessmentResult[0].id, assessmentResult[0])
+
+    if (res1 && res2) {
+      response.status = 'saved'
+      return response
+    } else {
+      response.status = 'failed to save'
+      return response
     }
     
   }
