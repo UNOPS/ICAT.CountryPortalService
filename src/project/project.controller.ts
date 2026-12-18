@@ -8,7 +8,6 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ApiHeader } from '@nestjs/swagger';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
   Crud,
@@ -21,7 +20,6 @@ import {
 import { AuditService } from 'src/audit/audit.service';
 import { AuditDto } from 'src/audit/dto/audit-dto';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
-import { LocalAuthGuard } from 'src/auth/guards/local-auth.guard';
 import { EmailNotificationService } from 'src/notifications/email.notification.service';
 import { TokenDetails, TokenReqestType } from 'src/utills/token_details';
 import { Repository } from 'typeorm-next';
@@ -238,15 +236,9 @@ export class ProjectController implements CrudController<Project> {
     );
   }
   @UseGuards(JwtAuthGuard)
-  @UseGuards(LocalAuthGuard)
   @Get(
     'AllClimateActions/projectinfo/:page/:limit/:countryId/:sectorId/:ndcId/:subndcId',
   )
-  @ApiHeader({
-    name: 'api-key',
-    description: 'A Custom Header',
-    schema: { type: 'string', default: process.env.API_KEY_1 },
-  })
   async getactiveClimateActionDetails(
     @Request() request,
     @Query('page') page: number,
@@ -275,16 +267,10 @@ export class ProjectController implements CrudController<Project> {
     );
   }
 
-  @UseGuards(LocalAuthGuard)
   @UseGuards(JwtAuthGuard)
   @Get(
     'AllClimateAction/projectinfo/:page/:limit/:filterText/:projectStatusId/:projectApprovalStatusId/:assessmentStatusName/:countryId/:sectorId',
   )
-  @ApiHeader({
-    name: 'api-key',
-    description: 'A Custom Header',
-    schema: { type: 'string', default: process.env.API_KEY_1 },
-  })
   async getAllClimateActionList(
     @Request() request,
     @Query('page') page: number,
@@ -318,16 +304,10 @@ export class ProjectController implements CrudController<Project> {
     );
   }
 
-  @UseGuards(LocalAuthGuard)
   @UseGuards(JwtAuthGuard)
   @Get(
     'ActiveClimateActions/projectinfo/:page/:limit/:filterText/:projectApprovalStatusId/:isProposal/:sectorId/:asseType',
   )
-  @ApiHeader({
-    name: 'api-key',
-    description: 'A Custom Header',
-    schema: { type: 'string', default: process.env.API_KEY_1 },
-  })
   async getActiveClimateActionList(
     @Request() request,
     @Query('page') page: number,
@@ -363,16 +343,10 @@ export class ProjectController implements CrudController<Project> {
     );
   }
 
-  @UseGuards(LocalAuthGuard)
   @UseGuards(JwtAuthGuard)
   @Get(
     'AllClimateActions/getProjectList/:page/:limit/:filterText/:projectStatusId/:projectApprovalStatusId/:assessmentStatusName/:Active/:countryId/:sectorId',
   )
-  @ApiHeader({
-    name: 'api-key',
-    description: 'A Custom Header',
-    schema: { type: 'string', default: process.env.API_KEY_1 },
-  })
   async getProjectList(
     @Request() request,
     @Query('page') page: number,
@@ -623,13 +597,7 @@ export class ProjectController implements CrudController<Project> {
   }
 
   @UseGuards(JwtAuthGuard)
-  @UseGuards(LocalAuthGuard)
   @Get('projectsForCountryAndSectorAdminsprojectApprovalStatusWise')
-  @ApiHeader({
-    name: 'api-key',
-    description: 'A Custom Header',
-    schema: { type: 'string', default: process.env.API_KEY_1 },
-  })
   async getProjectsForCountryAndSectorAdminsprojectApprovalStatusWise(
     @Request() request,
     @Query('page') page: number,

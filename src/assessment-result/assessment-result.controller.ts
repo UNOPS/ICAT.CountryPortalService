@@ -6,7 +6,6 @@ import {
   Request,
   UseGuards,
 } from '@nestjs/common';
-import { ApiHeader } from '@nestjs/swagger';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
   Crud,
@@ -20,7 +19,6 @@ import { Assessment } from 'src/assessment/entity/assessment.entity';
 import { AuditService } from 'src/audit/audit.service';
 import { AuditDto } from 'src/audit/dto/audit-dto';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
-import { LocalAuthGuard } from 'src/auth/guards/local-auth.guard';
 import { QuAlityCheckStatus } from 'src/quality-check/entity/quality-check-status.entity';
 import { Repository } from 'typeorm';
 import { AssessmentResultService } from './assessment-result.service';
@@ -67,11 +65,6 @@ export class AssessmentResultController
   @Get(
     'assessment-result/GetAssessmentResult/:AssessmentId/:AssessmentYearId/:calculate',
   )
-  @ApiHeader({
-    name: 'api-key',
-    description: 'A Custom Header',
-    schema: { type: 'string', default: process.env.API_KEY_1 },
-  })
   async GetAssessmentResult(
     @Query('AssessmentId') AssessmentId: number,
     @Query('AssessmentYearId') AssessmentYearId: number,

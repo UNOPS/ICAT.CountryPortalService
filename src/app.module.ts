@@ -43,6 +43,7 @@ import { EmissionReductionDraftdataModule } from './master-data/emisssion-reduct
 import { EmissionReductioDraftDataEntity } from './master-data/emisssion-reduction-draft-data/entity/emission-reductio-draft-data.entity';
 import { LearningMaterialModule } from './learning-material/learning-material.module';
 import { AssessmentResultModule } from './assessment-result/assessment-result.module';
+import { CalculationEngineModule } from './calculation-engine/calculation-engine.module';
 import { ProjectionResultController } from './projection-result/projection-result.controller';
 import { ProjectionResultModule } from './projection-result/projection-result.module';
 import { ParameterModule } from './parameter/parameter.module';
@@ -142,6 +143,7 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
     EmissionReductionDraftdataModule,
     LearningMaterialModule,
     AssessmentResultModule,
+    CalculationEngineModule,
     ProjectionResultModule,
     ParameterModule,
     ParameterRequestModule,
