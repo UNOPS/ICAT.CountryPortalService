@@ -75,7 +75,7 @@ export class UsersController implements CrudController<User> {
       return user;
     } catch (err) {
       await queryRunner.rollbackTransaction();
-      return err;
+      throw err;
     } finally {
       await queryRunner.release();
     }
@@ -119,7 +119,7 @@ export class UsersController implements CrudController<User> {
     }
     catch (err) {
       await queryRunner.rollbackTransaction();
-      return err;
+      throw err;
     } finally {
       await queryRunner.release();
     }

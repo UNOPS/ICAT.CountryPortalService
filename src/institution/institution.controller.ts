@@ -241,7 +241,7 @@ export class InstitutionController implements CrudController<Institution> {
       return newInstitution;
     } catch (err) {
       await queryRunner.rollbackTransaction();
-      return err;
+      throw err;
     } finally {
       await queryRunner.release();
     }
@@ -275,7 +275,7 @@ export class InstitutionController implements CrudController<Institution> {
       return updateInstitution;
     } catch (err) {
       await queryRunner.rollbackTransaction();
-      return err;
+      throw err;
     } finally {
       await queryRunner.release();
     }

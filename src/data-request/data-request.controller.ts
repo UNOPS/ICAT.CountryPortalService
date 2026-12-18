@@ -14,8 +14,6 @@ import { ParameterRequest } from './entity/data-request.entity';
 import { AuditService } from 'src/audit/audit.service';
 import { AuditDto } from 'src/audit/dto/audit-dto';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
-import { ApiHeader } from '@nestjs/swagger';
-import { LocalAuthGuard } from 'src/auth/guards/local-auth.guard';
 import { TokenDetails, TokenReqestType } from 'src/utills/token_details';
 
 @Crud({
@@ -53,14 +51,9 @@ export class ParameterRequestController
     );
   }
 
-  @UseGuards(LocalAuthGuard)
   @Get(
     'getNewDataRequest/:page/:limit/:filterText/:climateActionId/:year/:dataProvider',
   )
-  @ApiHeader({
-    name: 'api-key',
-    schema: { type: 'string', default: process.env.API_KEY_1 },
-  })
   @UseGuards(JwtAuthGuard)
   async getNewDataRequest(
     @Request() request,
@@ -93,14 +86,9 @@ export class ParameterRequestController
     );
   }
 
-  @UseGuards(LocalAuthGuard)
   @Get(
     'getNewDataRequestForClimateList/:page/:limit/:filterText/:climateActionId/:year/:dataProvider',
   )
-  @ApiHeader({
-    name: 'api-key',
-    schema: { type: 'string', default: process.env.API_KEY_1 },
-  })
   @UseGuards(JwtAuthGuard)
   async getNewDataRequestForClimateList(
     @Request() request,
@@ -136,10 +124,6 @@ export class ParameterRequestController
   @Get(
     'getAssignDateRequest/:page/:limit/:filterText/:climateActionId/:userName',
   )
-  @ApiHeader({
-    name: 'api-key',
-    schema: { type: 'string', default: process.env.API_KEY_1 },
-  })
   async getAssignDateRequest(
     @Request() request,
     @Query('page') page: number,
@@ -160,10 +144,6 @@ export class ParameterRequestController
   }
   
   @Get('getEnterDataRequest/:page/:limit/:filterText/:climateActionId/:year')
-  @ApiHeader({
-    name: 'api-key',
-    schema: { type: 'string', default: process.env.API_KEY_1 },
-  })
   async getEnterDataParameter(
     @Request() request,
     @Query('page') page: number,
@@ -185,14 +165,9 @@ export class ParameterRequestController
     );
   }
 
-  @UseGuards(LocalAuthGuard)
   @Get(
     'getReviewDataRequest/:page/:limit/:filterText/:climateActionId/:year/:type',
   )
-  @ApiHeader({
-    name: 'api-key',
-    schema: { type: 'string', default: process.env.API_KEY_1 },
-  })
   async getReviewDataRequest(
     @Request() request,
     @Query('page') page: number,
