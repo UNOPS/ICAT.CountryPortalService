@@ -18,12 +18,6 @@ SET @MYSQLDUMP_TEMP_LOG_BIN = @@SESSION.SQL_LOG_BIN;
 SET @@SESSION.SQL_LOG_BIN= 0;
 
 --
--- GTID state at the beginning of the backup 
---
-
-SET @@GLOBAL.GTID_PURGED=/*!80000 '+'*/ '5717ce23-36b0-11ee-8e76-42010a400006:1-1982606';
-
---
 -- Table structure for table `EmissionReductionDraftData`
 --
 
@@ -1742,8 +1736,8 @@ CREATE TABLE `user` (
 
 LOCK TABLES `user` WRITE;
 /*!40000 ALTER TABLE `user` DISABLE KEYS */;
-INSERT INTO `user` VALUES (NULL,'2023-04-12 12:23:02',NULL,'2023-04-12 12:23:02',0,300,'Country Admin','Test','country_admin','country_admin@fake_email','','',NULL,'$2a$10$.1h.Wdt64EgtARK/MvT5ye','$2a$10$.1h.Wdt64EgtARK/MvT5yeR4WAMtI6nIbmNwmy4F632VV.0o46xam','',NULL,0,1,1,1,NULL),
-(NULL,'2023-04-12 12:24:46',NULL,'2023-04-12 12:24:46',0,301,'Country Data Collection Team','Test','country_dct','country_dct@fake_email','','',NULL,'$2a$10$.1h.Wdt64EgtARK/MvT5ye','$2a$10$.1h.Wdt64EgtARK/MvT5yeR4WAMtI6nIbmNwmy4F632VV.0o46xam','',NULL,0,6,1,1,NULL);
+INSERT INTO `user` VALUES (NULL,'2023-04-12 12:23:02',NULL,'2023-04-12 12:23:02',0,300,'Country Admin','Test','country_admin','country_admin@fake_email','','',NULL,'n/a','','',NULL,0,1,1,1,NULL),
+(NULL,'2023-04-12 12:24:46',NULL,'2023-04-12 12:24:46',0,301,'Country Data Collection Team','Test','country_dct','country_dct@fake_email','','',NULL,'n/a','','',NULL,0,6,1,1,NULL);
 /*!40000 ALTER TABLE `user` ENABLE KEYS */;
 UNLOCK TABLES;
 

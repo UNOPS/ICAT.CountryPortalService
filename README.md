@@ -104,14 +104,22 @@ After the application installation, the API Documentation is available in the ap
 
 ## Default Users
 
-Some default users are provided for the application test. The `Admin` user can create, edit or delete new users.
+The database file creates two users for testing. They have no password, so nobody can sign in with them until you set one. The `Admin` user can create, edit or delete new users.
 
-> We recommend deleting the default users before deploying the application to production.
+| Role | Username | Description |
+| ---- | -------- | ----------- |
+| Country Admin | country_admin | User with administrative permissions |
+| Data Collection Team | country_dct | Normal user |
 
-| Role                 | Username      | Password    | Description                          |
-| -------------------- | ------------- | ----------- | ------------------------------------ |
-| Country Admin        | country_admin | country1234 | User with administrative permissions |
-| Data Collection Team | country_dct   | country1234 | Normal user                          |
+To set a password, run this in this repository's main folder after installing the dependencies, then run the SQL it prints on the database:
+
+```bash
+$ node -e 'const b=require("bcrypt"),s=b.genSaltSync(),[p,u]=process.argv.slice(1);console.log(`UPDATE user SET salt="${s}", password="${b.hashSync(p,s)}" WHERE username="${u}";`)' 'your-password' country_admin
+```
+
+Signing in also needs the user's country (id 1) and institution (id 1). The database file has neither, so add them first.
+
+> Do this on local databases only. Delete the default users before deploying the application to production.
 
 ## Dependencies
 
