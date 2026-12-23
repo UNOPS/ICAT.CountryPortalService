@@ -1,6 +1,7 @@
-import { Body, Controller, Get, Param, Post, Put, Res } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put, Req, Res, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Public } from './decorators/public.decorator';
+import { OptionalJwtAuthGuard } from './guards/optional-jwt-auth.guard';
 import { AuthService } from './auth.service';
 import { UsersService } from 'src/users/users.service';
 import { AuthCredentialDto } from './Dto/auth.credential.dto';
@@ -45,21 +46,18 @@ export class AuthController {
   }
 
   @Public()
+  @UseGuards(OptionalJwtAuthGuard)
   @Put('auth/reset-password')
-  async resetPassword(@Body() resetPwd: ResetPassword): Promise<boolean> {
+  async resetPassword(
+    @Body() resetPwd: ResetPassword,
+    @Req() request: { user: { username: string } | null },
+  ): Promise<boolean> {
+    const isOwnPassword = !!request.user?.username && request.user.username === resetPwd.email;
     if (
-      await this.usersService.validateResetPasswordRequest(
-        resetPwd.email,
-        resetPwd.token,
-      )
+      isOwnPassword ||
+      (await this.usersService.validateResetPasswordRequest(resetPwd.email, resetPwd.token))
     ) {
-      let res = await this.usersService.resetPassword(
-        resetPwd.email,
-        resetPwd.password,
-        resetPwd.code,
-      );
-
-      return res;
+      return this.usersService.resetPassword(resetPwd.email, resetPwd.password, resetPwd.code);
     }
     return false;
   }

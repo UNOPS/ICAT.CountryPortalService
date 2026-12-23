@@ -108,8 +108,12 @@ export class User extends BaseTrackingEntity {
   set fullname(value: string) {}
 
   async validatePassword(password: string): Promise<boolean> {
-    const hashPassword = await bcript.hash(password, this.salt);
-    return hashPassword === this.password;
+    try {
+      return (await bcript.hash(password, this.salt)) === this.password;
+    } catch {
+      // bcrypt throws on an unusable salt.
+      return false;
+    }
   }
 
   async validateResetToken(token: string): Promise<boolean> {

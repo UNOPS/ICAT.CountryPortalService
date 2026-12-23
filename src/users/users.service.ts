@@ -123,6 +123,7 @@ export class UsersService extends TypeOrmCrudService<User> {
     user.resetToken = newToken;
     const newUUID = uuidv4();
     const newPassword = ('' + newUUID).substr(0, 6);
+    user.salt = await bcript.genSalt();
     user.password = await this.hashPassword(newPassword, user.salt);
     await this.usersRepository.save(user);
     const template =
@@ -216,7 +217,8 @@ export class UsersService extends TypeOrmCrudService<User> {
   ): Promise<boolean> {
     const user = await this.findUserByEmail(email);
 
-    if (user && user.resetToken === token) {
+    // resetToken is empty unless a reset is pending.
+    if (user && token && user.resetToken === token) {
       return true;
     } else {
       return false;
@@ -233,6 +235,7 @@ export class UsersService extends TypeOrmCrudService<User> {
           let salt = await bcript.genSalt();
           user.salt = salt;
           user.password = await this.hashPassword(password, salt);
+          user.resetToken = '';
           await this.usersRepository.save(user);
           var template =
             'Dear ' + user.firstName + " " + user.lastName +
@@ -257,6 +260,7 @@ export class UsersService extends TypeOrmCrudService<User> {
         let salt = await bcript.genSalt();
         user.salt = salt;
         user.password = await this.hashPassword(password, salt);
+        user.resetToken = '';
         await this.usersRepository.save(user);
         var template =
           'Dear ' + user.firstName + " " + user.lastName +
