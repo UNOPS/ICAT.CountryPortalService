@@ -32,7 +32,6 @@ import { ProjectModule } from './project/project.module';
 import { MethodologyModule } from './methodology/methodology.module';
 import { MethodologyController } from './methodology/methodology.controller';
 import { ProjectApprovalStatusModule } from './master-data/project-approval-status/project-approval-status.module';
-import { MailerModule } from '@nestjs-modules/mailer';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { InstitutionModule } from './institution/institution.module';
@@ -122,16 +121,6 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
     }),
     ConfigModule.forRoot({
       isGlobal: true,
-    }),
-    MailerModule.forRoot({
-      transport: {
-        host: 'smtp-relay.gmail.com',
-        port: 587,
-        secure: false,
-      },
-      defaults: {
-        from: '"Admin" <icat@unops.org>',
-      },
     }),
     ServeStaticModule.forRoot({
       rootPath: join(__dirname, '..', 'public'),

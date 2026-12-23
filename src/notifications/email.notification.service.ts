@@ -1,12 +1,21 @@
-import { MailerService } from '@nestjs-modules/mailer';
 import { Injectable } from '@nestjs/common';
+import { createTransport } from 'nodemailer';
 
-const fs = require('fs');
+// Same relay settings the app used through @nestjs-modules/mailer, which was
+// dropped for its vulnerable dependencies (vm2, handlebars, mjml).
+const transporter = createTransport(
+  {
+    host: 'smtp-relay.gmail.com',
+    port: 587,
+    secure: false,
+  },
+  {
+    from: '"Admin" <icat@unops.org>',
+  },
+);
 
 @Injectable()
 export class EmailNotificationService {
-  constructor(private readonly mailerService: MailerService) {}
-
   from = 'icat@unops.org';
 
   async sendMail(
@@ -15,7 +24,7 @@ export class EmailNotificationService {
     text: string,
     emailTemplate = '',
   ) {
-    this.mailerService
+    transporter
       .sendMail({
         to: to,
         from: this.from,
