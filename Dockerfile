@@ -2,7 +2,8 @@
 # BUILD FOR LOCAL DEVELOPMENT
 ###################
 
-FROM node:24-alpine As development
+# Node 22, not 24: @nestjs/cli 7 calls util.isObject(), which Node 23 removed, so `nest build` writes no dist.
+FROM node:22-alpine As development
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD true
 # Create app directory
 WORKDIR /usr/src/app
@@ -25,7 +26,7 @@ USER node
 # BUILD FOR PRODUCTION
 ###################
 
-FROM node:24-alpine As build
+FROM node:22-alpine As build
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD true
 
 WORKDIR /usr/src/app
@@ -52,7 +53,7 @@ USER node
 # PRODUCTION
 ###################
 
-FROM node:24-alpine As production
+FROM node:22-alpine As production
 
 # Installs latest Chromium (100) package.
 RUN apk add --no-cache \
