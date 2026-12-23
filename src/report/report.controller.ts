@@ -226,6 +226,9 @@ export class ReportController implements CrudController<Report> {
 
     @Param('img') img: string,
   ): Promise<any> {
+    if (!/^chart_\d+\.png$/.test(img)) {
+      throw new NotFoundException('File not found');
+    }
     res.set({
       'Content-Type': `image/png`,
       'Content-Disposition': `attachment; filename= emmision_reduction.png`,
