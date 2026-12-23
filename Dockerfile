@@ -2,7 +2,7 @@
 # BUILD FOR LOCAL DEVELOPMENT
 ###################
 
-# Node 22, not 24: @nestjs/cli 7 calls util.isObject(), which Node 23 removed, so `nest build` writes no dist.
+# @nestjs/cli 7 can't build on Node 23 or later.
 FROM node:22-alpine As development
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD true
 # Create app directory

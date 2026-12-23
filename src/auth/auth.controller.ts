@@ -45,7 +45,6 @@ export class AuthController {
     return await this.usersService.validateResetPasswordRequest(email, token);
   }
 
-  /** Needs a pending reset token, or a signed-in user changing their own password (the web sends no token then). */
   @Public()
   @UseGuards(OptionalJwtAuthGuard)
   @Put('auth/reset-password')

@@ -111,7 +111,7 @@ export class User extends BaseTrackingEntity {
     try {
       return (await bcript.hash(password, this.salt)) === this.password;
     } catch {
-      // bcrypt throws on an unusable salt, such as the default 'n/a': no password can match.
+      // bcrypt throws on an unusable salt.
       return false;
     }
   }

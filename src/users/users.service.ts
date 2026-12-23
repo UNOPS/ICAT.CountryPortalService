@@ -123,7 +123,6 @@ export class UsersService extends TypeOrmCrudService<User> {
     user.resetToken = newToken;
     const newUUID = uuidv4();
     const newPassword = ('' + newUUID).substr(0, 6);
-    // A new salt also repairs accounts whose stored one is unusable.
     user.salt = await bcript.genSalt();
     user.password = await this.hashPassword(newPassword, user.salt);
     await this.usersRepository.save(user);
@@ -218,7 +217,7 @@ export class UsersService extends TypeOrmCrudService<User> {
   ): Promise<boolean> {
     const user = await this.findUserByEmail(email);
 
-    // The token must be present: resetToken is empty unless a reset is pending.
+    // resetToken is empty unless a reset is pending.
     if (user && token && user.resetToken === token) {
       return true;
     } else {
